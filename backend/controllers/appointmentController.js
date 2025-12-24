@@ -2,7 +2,8 @@ const Appointment = require("../models/Appointment");
 
 exports.createAppointment = async (req, res) => {
   try {
-    const appointment = await Appointment.create(req.body);
+    const appointment = { id: Appointment.length + 1, ...req.body };
+    Appointment.push(appointment);
     res.status(201).json(appointment);
   } catch (err) {
     res.status(500).json({ msg: err.message });
@@ -11,10 +12,7 @@ exports.createAppointment = async (req, res) => {
 
 exports.getAppointments = async (req, res) => {
   try {
-    const appointments = await Appointment.find()
-      .populate("doctorId")
-      .populate("patientId", "name email");
-    res.json(appointments);
+    res.json(Appointment);
   } catch (err) {
     res.status(500).json({ msg: err.message });
   }
@@ -22,12 +20,10 @@ exports.getAppointments = async (req, res) => {
 
 exports.updateStatus = async (req, res) => {
   try {
-    const updated = await Appointment.findByIdAndUpdate(
-      req.params.id,
-      { status: req.body.status },
-      { new: true }
-    );
-    res.json(updated);
+    const appointment = Appointment.find(a => a.id == req.params.id);
+    if (!appointment) return res.status(404).json({ msg: "Appointment not found" });
+    appointment.status = req.body.status;
+    res.json(appointment);
   } catch (err) {
     res.status(500).json({ msg: err.message });
   }

@@ -1,18 +1,3 @@
-- [ ] Update backend/config/db.js to remove MongoDB connection
-- [ ] Modify backend/models/User.js to export in-memory array
-- [ ] Modify backend/models/Doctor.js to export in-memory array
-- [ ] Modify backend/models/Patient.js to export in-memory array
-- [ ] Modify backend/models/Appointment.js to export in-memory array
-- [ ] Modify backend/models/Prescription.js to export in-memory array
-- [ ] Modify backend/models/Bill.js to export in-memory array
-- [ ] Update backend/controllers/authController.js to use array operations
-- [ ] Update backend/controllers/doctorController.js to use array operations
-- [ ] Update backend/controllers/patientController.js to use array operations
-- [ ] Update backend/controllers/appointmentController.js to use array operations
-- [ ] Update backend/controllers/prescriptionController.js to use array operations
-- [ ] Update backend/controllers/billController.js to use array operations
-- [ ] Remove mongoose from backend/package.json
-- [ ] Set default PORT in backend/server.js
-- [ ] Install updated dependencies
-- [ ] Test server startup
-- [ ] Test basic API endpoints
+- [x] Update Login.jsx to use the title prop in the Typography
+- [x] Add role validation in handleLogin based on allowedRoles
+- [x] Update Home.jsx to display two Login components side by side for Clinic and Patient login

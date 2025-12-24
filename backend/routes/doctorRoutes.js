@@ -1,11 +1,18 @@
 const express = require("express");
 const router = express.Router();
+console.log("doctorRoutes loaded");
 const {
-  register,
-  login
-} = require("../controllers/authController");
+  createDoctor,
+  getDoctors
+} = require("../controllers/doctorController");
 
-router.post("/register", register);
-router.post("/login", login);
+const auth = require("../middleware/authMiddleware");
+const role = require("../middleware/roleMiddleware");
+
+// Admin can add doctors
+router.post("/", auth, role("admin"), createDoctor);
+
+// Admin, Doctor, Receptionist can view doctors
+router.get("/", auth, role("admin", "doctor", "receptionist"), getDoctors);
 
 module.exports = router;
