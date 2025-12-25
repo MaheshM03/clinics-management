@@ -1,44 +1,49 @@
-const User = require("../models/User");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
+const users = []; // in-memory storage
 
-let userIdCounter = 1; // Simple ID counter for in-memory storage
+exports.register = (req, res) => {
+  const { name, email, password, role } = req.body;
 
-exports.register = async (req, res) => {
-  try {
-    const { name, email, password, role } = req.body;
-
-    const exists = User.find(u => u.email === email);
-    if (exists) return res.status(400).json({ msg: "User already exists" });
-
-    const hash = await bcrypt.hash(password, 10);
-    const user = { id: userIdCounter++, name, email, password: hash, role: role || "patient" };
-    User.push(user);
-
-    res.status(201).json(user);
-  } catch (err) {
-    res.status(500).json({ msg: err.message });
+  if (!email || !password) {
+    return res.status(400).json({ message: "Missing fields" });
   }
+
+  const exists = users.find(u => u.email === email);
+  if (exists) {
+    return res.status(400).json({ message: "User already exists" });
+  }
+
+  const user = {
+    id: Date.now(),
+    name,
+    email,
+    password,
+    role: role || "patient"
+  };
+
+  users.push(user);
+
+  res.json({
+    message: "Registered successfully",
+    user: { id: user.id, email, role: user.role }
+  });
 };
 
-exports.login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
+exports.login = (req, res) => {
+  const { email, password } = req.body;
 
-    const user = User.find(u => u.email === email);
-    if (!user) return res.status(404).json({ msg: "User not found" });
+  const user = users.find(
+    u => u.email === email && u.password === password
+  );
 
-    const match = await bcrypt.compare(password, user.password);
-    if (!match) return res.status(401).json({ msg: "Invalid credentials" });
-
-    const token = jwt.sign(
-      { id: user.id, role: user.role },
-      "your_jwt_secret", // Hardcoded for simplicity
-      { expiresIn: "1d" }
-    );
-
-    res.json({ token, user });
-  } catch (err) {
-    res.status(500).json({ msg: err.message });
+  if (!user) {
+    return res.status(401).json({ message: "Invalid credentials" });
   }
+
+  res.json({
+    user: {
+      id: user.id,
+      email: user.email,
+      role: user.role
+    }
+  });
 };
